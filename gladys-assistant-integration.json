@@ -4,176 +4,560 @@
   "name": "Nice G.O.",
   "description": {
     "en": "Nice G.O. garage doors: open, close, status, lighting",
-    "fr": "Intégration Nice G.O. pour Gladys Assistant.",
-    "de": "Nice G.O.-Integration für Gladys Assistant.",
-    "es": "Integración de Nice G.O. para Gladys Assistant."
+    "fr": "Portes de garage Nice G.O. : ouvrir, fermer, état, éclairage",
+    "de": "Nice G.O. Garagentore: öffnen, schließen, Status, Licht",
+    "es": "Puertas de garaje Nice G.O.: abrir, cerrar, estado, luz"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-nice-g-o:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-nice-g-o/main/cover.png",
   "categories": ["lighting"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the e-mail and password of your Nice G.O. account (the one of the Nice G.O. app). The integration reads and controls your garage doors through the Nice G.O. cloud. The password is only used to sign in and is never logged.",
+        "fr": "Connectez-vous avec l'e-mail et le mot de passe de votre compte Nice G.O. (celui de l'application Nice G.O.). L'intégration lit et commande vos portes de garage via le cloud Nice G.O. Le mot de passe sert uniquement à la connexion et n'est jamais journalisé.",
+        "de": "Melde dich mit E-Mail und Passwort deines Nice G.O.-Kontos an (dem der Nice G.O.-App). Die Integration liest und steuert deine Garagentore über die Nice G.O.-Cloud. Das Passwort dient nur der Anmeldung und wird nie protokolliert.",
+        "es": "Inicia sesión con el correo y la contraseña de tu cuenta Nice G.O. (la de la aplicación Nice G.O.). La integración lee y controla tus puertas de garaje a través de la nube de Nice G.O. La contraseña solo sirve para iniciar sesión y nunca se registra."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.home-assistant.io/integrations/nice_go/",
+          "label": {
+            "en": "Home Assistant documentation",
+            "fr": "Documentation Home Assistant",
+            "de": "Home-Assistant-Dokumentation",
+            "es": "Documentación de Home Assistant"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "E-mail of your Nice G.O. account.",
+        "fr": "E-mail de votre compte Nice G.O.",
+        "de": "E-Mail deines Nice G.O.-Kontos.",
+        "es": "Correo de tu cuenta Nice G.O."
+      },
+      "placeholder": {
+        "en": "you@example.com",
+        "fr": "vous@exemple.fr",
+        "de": "du@beispiel.de",
+        "es": "tu@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "Password of your Nice G.O. account.",
+        "fr": "Mot de passe de votre compte Nice G.O.",
+        "de": "Passwort deines Nice G.O.-Kontos.",
+        "es": "Contraseña de tu cuenta Nice G.O."
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the doors are read from the cloud, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des portes dans le cloud, en secondes (une minute minimum).",
+        "de": "Wie oft die Tore aus der Cloud gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Cada cuánto se leen las puertas en la nube, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "door_state_changed",
+      "label": {
+        "en": "Garage door state changed",
+        "fr": "L'état d'une porte de garage a changé",
+        "de": "Zustand eines Garagentors geändert",
+        "es": "El estado de una puerta de garaje ha cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A garage door started or finished opening or closing.",
+        "fr": "Une porte de garage a commencé ou fini de s’ouvrir ou de se fermer.",
+        "de": "Ein Garagentor hat begonnen oder aufgehört, sich zu öffnen oder zu schließen.",
+        "es": "Una puerta de garaje ha empezado o terminado de abrirse o cerrarse."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "door",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Garage door",
+            "fr": "Porte de garage",
+            "de": "Garagentor",
+            "es": "Puerta de garaje"
+          }
         },
         {
-          "key": "target",
+          "key": "status",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "open",
+              "label": {
+                "en": "Open",
+                "fr": "Ouverte",
+                "de": "Offen",
+                "es": "Abierta"
+              }
+            },
+            {
+              "value": "closed",
+              "label": {
+                "en": "Closed",
+                "fr": "Fermée",
+                "de": "Geschlossen",
+                "es": "Cerrada"
+              }
+            },
+            {
+              "value": "opening",
+              "label": {
+                "en": "Opening",
+                "fr": "Ouverture",
+                "de": "Öffnet",
+                "es": "Abriendo"
+              }
+            },
+            {
+              "value": "closing",
+              "label": {
+                "en": "Closing",
+                "fr": "Fermeture",
+                "de": "Schließt",
+                "es": "Cerrando"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Door name",
+            "fr": "Nom de la porte",
+            "de": "Name des Tors",
+            "es": "Nombre de la puerta"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "previous_status",
+          "type": "string",
+          "label": {
+            "en": "Previous state",
+            "fr": "État précédent",
+            "de": "Vorheriger Zustand",
+            "es": "Estado anterior"
+          }
+        }
+      ]
+    },
+    {
+      "key": "door_connection_changed",
+      "label": {
+        "en": "Garage door online or offline",
+        "fr": "Porte de garage en ligne ou hors ligne",
+        "de": "Garagentor online oder offline",
+        "es": "Puerta de garaje en línea o sin conexión"
+      },
+      "description": {
+        "en": "A garage door lost or regained its connection to the Nice G.O. cloud.",
+        "fr": "Une porte de garage a perdu ou retrouvé sa connexion au cloud Nice G.O.",
+        "de": "Ein Garagentor hat die Verbindung zur Nice G.O.-Cloud verloren oder wiederhergestellt.",
+        "es": "Una puerta de garaje ha perdido o recuperado la conexión con la nube de Nice G.O."
+      },
+      "fields": [
+        {
+          "key": "door",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Garage door",
+            "fr": "Porte de garage",
+            "de": "Garagentor",
+            "es": "Puerta de garaje"
+          }
+        },
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": {
+            "en": "Connection",
+            "fr": "Connexion",
+            "de": "Verbindung",
+            "es": "Conexión"
+          },
+          "options": [
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
+            },
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Door name",
+            "fr": "Nom de la porte",
+            "de": "Name des Tors",
+            "es": "Nombre de la puerta"
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Connection",
+            "fr": "Connexion",
+            "de": "Verbindung",
+            "es": "Conexión"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "open_door",
+      "label": {
+        "en": "Open a garage door",
+        "fr": "Ouvrir une porte de garage",
+        "de": "Garagentor öffnen",
+        "es": "Abrir una puerta de garaje"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Send the open command to a Nice G.O. garage door.",
+        "fr": "Envoie la commande d'ouverture à une porte de garage Nice G.O.",
+        "de": "Sendet den Öffnungsbefehl an ein Nice G.O.-Garagentor.",
+        "es": "Envía la orden de apertura a una puerta de garaje Nice G.O."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "door",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Garage door",
+            "fr": "Porte de garage",
+            "de": "Garagentor",
+            "es": "Puerta de garaje"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "close_door",
+      "label": {
+        "en": "Close a garage door",
+        "fr": "Fermer une porte de garage",
+        "de": "Garagentor schließen",
+        "es": "Cerrar una puerta de garaje"
+      },
+      "description": {
+        "en": "Send the close command to a Nice G.O. garage door.",
+        "fr": "Envoie la commande de fermeture à une porte de garage Nice G.O.",
+        "de": "Sendet den Schließbefehl an ein Nice G.O.-Garagentor.",
+        "es": "Envía la orden de cierre a una puerta de garaje Nice G.O."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "door",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Garage door",
+            "fr": "Porte de garage",
+            "de": "Garagentor",
+            "es": "Puerta de garaje"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_light",
+      "label": {
+        "en": "Garage door light",
+        "fr": "Éclairage de la porte de garage",
+        "de": "Licht des Garagentors",
+        "es": "Luz de la puerta de garaje"
+      },
+      "description": {
+        "en": "Turn the light of a Nice G.O. garage door on or off.",
+        "fr": "Allume ou éteint l'éclairage d'une porte de garage Nice G.O.",
+        "de": "Schaltet das Licht eines Nice G.O.-Garagentors ein oder aus.",
+        "es": "Enciende o apaga la luz de una puerta de garaje Nice G.O."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "door",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Garage door",
+            "fr": "Porte de garage",
+            "de": "Garagentor",
+            "es": "Puerta de garaje"
+          },
+          "required": true
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "Light",
+            "fr": "Éclairage",
+            "de": "Licht",
+            "es": "Luz"
+          },
+          "required": true,
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "An",
+                "es": "Encendida"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagada"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_door_status",
+      "label": {
+        "en": "Read a garage door status",
+        "fr": "Lire l'état d'une porte de garage",
+        "de": "Status eines Garagentors lesen",
+        "es": "Leer el estado de una puerta de garaje"
+      },
+      "description": {
+        "en": "Read the current state, light and connection of a garage door.",
+        "fr": "Lit l'état, l'éclairage et la connexion d'une porte de garage.",
+        "de": "Liest Zustand, Licht und Verbindung eines Garagentors.",
+        "es": "Lee el estado, la luz y la conexión de una puerta de garaje."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "door",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Garage door",
+            "fr": "Porte de garage",
+            "de": "Garagentor",
+            "es": "Puerta de garaje"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "State (open, closed, opening, closing)",
+            "fr": "État (open, closed, opening, closing)",
+            "de": "Zustand (open, closed, opening, closing)",
+            "es": "Estado (open, closed, opening, closing)"
+          }
+        },
+        {
+          "key": "light",
+          "type": "boolean",
+          "label": {
+            "en": "Light on",
+            "fr": "Éclairage allumé",
+            "de": "Licht an",
+            "es": "Luz encendida"
+          }
+        },
+        {
+          "key": "online",
+          "type": "boolean",
+          "label": {
+            "en": "Online",
+            "fr": "En ligne",
+            "de": "Online",
+            "es": "En línea"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "garage_door",
+      "label": {
+        "en": "Garage door",
+        "fr": "Porte de garage",
+        "de": "Garagentor",
+        "es": "Puerta de garaje"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State, connection and light of a garage door, with open and close buttons.",
+        "fr": "État, connexion et éclairage d'une porte de garage, avec boutons ouvrir et fermer.",
+        "de": "Zustand, Verbindung und Licht eines Garagentors, mit Öffnen- und Schließen-Tasten.",
+        "es": "Estado, conexión y luz de una puerta de garaje, con botones de abrir y cerrar."
+      },
+      "icon": "home",
+      "settings": [
+        {
+          "key": "door",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Garage door",
+            "fr": "Porte de garage",
+            "de": "Garagentor",
+            "es": "Puerta de garaje"
+          },
+          "required": true
+        }
+      ],
+      "action_timeout_seconds": 30
     }
   ]
 }
