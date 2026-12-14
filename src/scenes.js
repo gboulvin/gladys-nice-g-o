@@ -1,41 +1,59 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// Scene actions, declared in the manifest `scene_actions` field and registered
+// per key by index.js with `gladys.onSceneAction`.
 //
 // Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
+// the service when a reading shows a change (see src/service.js).
 //
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// A scene action returns the declared `outputs`; throwing fails THIS action
+// only. Never fire a scene event as a consequence of a received action.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+// The door a scene action targets is the external_id picked in a `devices`
+// select. The doors are read from the cloud when the service has none yet.
+async function findDoor(service, externalId) {
+  if (service.doors().length === 0) await service.refresh();
+  const door = service.doorByExternalId(externalId);
+  if (!door) throw new Error(`Unknown garage door ${externalId}`);
+  return door;
+}
+
+const statusOutputs = (door) => ({
+  status: door.status,
+  light: door.light === null ? false : door.light,
+  online: door.connected,
+});
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async open_door(service, { fields }) {
+    logger.info(`Scene action open_door <- ${fields.door}`);
+    const door = await findDoor(service, fields.door);
+    await service.command(door, 'open');
+    return { sent: true };
+  },
+
+  async close_door(service, { fields }) {
+    logger.info(`Scene action close_door <- ${fields.door}`);
+    const door = await findDoor(service, fields.door);
+    await service.command(door, 'close');
+    return { sent: true };
+  },
+
+  async set_light(service, { fields }) {
+    logger.info(`Scene action set_light <- ${fields.door} ${fields.state}`);
+    const door = await findDoor(service, fields.door);
+    await service.command(door, fields.state === 'on' ? 'light_on' : 'light_off');
+    return { sent: true };
+  },
+
+  // Fresh status, as outputs for the following actions of the scene.
+  async get_door_status(service, { fields }) {
+    logger.info(`Scene action get_door_status <- ${fields.door}`);
+    await service.refresh();
+    return statusOutputs(await findDoor(service, fields.door));
   },
 };

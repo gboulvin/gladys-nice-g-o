@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Nice G.O. integration, created from the Gladys JavaScript template.
+- Nice G.O. cloud connection (e-mail and password, Cognito SRP sign-in, no extra dependency): one Gladys device per garage door, with the door (open / closed, open and close commands) and its light.
+- Scene triggers `door_state_changed` and `door_connection_changed`, scene actions `open_door`, `close_door`, `set_light` and `get_door_status`, and the `garage_door` dashboard widget.
+- A "Test the connection" button in the configuration, and a refresh interval.
+- Documentation and manifest texts in English, French, German and Spanish; a cover image drawn for the integration.
+
+### Changed
+
+- The Gladys integration SDK is already at its latest version (0.16.1): no upgrade was needed.
+
+### Removed
+
+- The demonstration devices, weather provider, scene trigger, action and widget of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-nice-g-o/commits/main
