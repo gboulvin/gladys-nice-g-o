@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Added
 
 - Nice G.O. cloud connection (e-mail and password, Cognito SRP sign-in, no extra dependency): one Gladys device per garage door, with the door (open / closed, open and close commands) and its light.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The demonstration devices, weather provider, scene trigger, action and widget of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-nice-g-o/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-nice-g-o/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-nice-g-o/releases/tag/v1.1.0
