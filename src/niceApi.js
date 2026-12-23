@@ -18,6 +18,18 @@ import { answerChallenge, startSrp } from './srp.js';
 
 export const ENDPOINTS_URL = 'https://prod.api.nortek-smartcontrol.com/endpoints';
 
+// `fetch` alone waits up to 5 minutes for a silent server: every request gives
+// up after this deadline instead.
+export const REQUEST_TIMEOUT_MS = 15_000;
+
+// An unreadable body is treated as an empty answer, but a body cut by the
+// deadline is a timeout, not an empty answer.
+const readJson = (response) =>
+  response.json().catch((err) => {
+    if (err?.name === 'TimeoutError') throw err;
+    return {};
+  });
+
 // Positions of `barrierStatus` ("closed?,.,movement,...") and values of the
 // movement field, as decoded by Home Assistant.
 const MOVEMENTS = ['STATIONARY', 'OPENING', 'CLOSING'];
@@ -123,7 +135,9 @@ export class NiceGoClient {
 
   async #getEndpoints() {
     if (!this.endpoints) {
-      const response = await this.fetch(ENDPOINTS_URL);
+      const response = await this.fetch(ENDPOINTS_URL, {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
       if (!response.ok) throw new NiceGoApiError(`Endpoints request failed (${response.status})`);
       this.endpoints = (await response.json()).endpoints;
       if (!this.endpoints?.Config || !this.endpoints?.GraphQL?.device) {
@@ -143,8 +157,9 @@ export class NiceGoClient {
         'X-Amz-Target': `AWSCognitoIdentityProviderService.${target}`,
       },
       body: JSON.stringify({ ClientId: Config.ClientId, ...body }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    const data = await response.json().catch(() => ({}));
+    const data = await readJson(response);
     if (!response.ok) {
       const type = String(data.__type ?? '')
         .split('#')
@@ -216,8 +231,9 @@ export class NiceGoClient {
       method: 'POST',
       headers: { Authorization: this.tokens.idToken, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    const data = await response.json().catch(() => ({}));
+    const data = await readJson(response);
     const unauthorized =
       response.status === 401 ||
       (data.errors ?? []).some((error) => error.errorType === 'UnauthorizedException');
