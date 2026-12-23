@@ -123,3 +123,34 @@ test('a command the cloud refuses is an API error', async () => {
   failing.setCredentials('me@example.test', 'correct horse');
   await assert.rejects(failing.openDoor('door-1'), NiceGoApiError);
 });
+
+test('every request carries a deadline', async () => {
+  const { cloud } = setup();
+  const signals = [];
+  const inner = new NiceGoClient({
+    fetch: (url, init) => {
+      signals.push(init?.signal);
+      return cloud.fetch(url, init);
+    },
+  });
+  inner.setCredentials('me@example.test', 'correct horse');
+  await inner.listBarriers();
+  assert.ok(signals.length >= 4, 'endpoints, two Cognito calls and the GraphQL call');
+  for (const signal of signals) assert.ok(signal instanceof AbortSignal);
+});
+
+test('a body cut by the deadline is a timeout, not an empty answer', async () => {
+  const { cloud } = setup();
+  const timeout = () => Object.assign(new Error('aborted'), { name: 'TimeoutError' });
+  const client = new NiceGoClient({
+    fetch: async (url, init) => {
+      const response = await cloud.fetch(url, init);
+      if (String(url).includes('cognito-idp')) {
+        return { ok: true, status: 200, json: async () => Promise.reject(timeout()) };
+      }
+      return response;
+    },
+  });
+  client.setCredentials('me@example.test', 'correct horse');
+  await assert.rejects(client.listBarriers(), { name: 'TimeoutError' });
+});
